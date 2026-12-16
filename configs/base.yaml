@@ -1,0 +1,22 @@
+# 1. Entorno y reproducibilidad
+env_id: "MountainCar-v0"#El entorno elegido con el que vamos a trabajar
+seed: 42 #Semilla
+seeds: [0, 1, 2, 3, 4] #Semillas independientes, para comparar
+
+# 2. Discretización del espacio continuo
+bins: [20, 20] #En cuantos estados dividimos los estados continuos
+
+# 3. Presupuesto de entrenamiento y evaluación (Guía Ap. 4.5 y 6.3)
+total_episodes: 5000 #Numero de episodios que entrenaremos el modelo, es decir, el train
+eval_episodes: 100 #El numero de episodios que se evaluara, es decir, el test
+log_interval: 500 #Cada cuantos episodios imprimimos el progreso medio
+
+# 4. Hiperparámetros de Bellmans
+alpha: 0.1 #Tasa de aprendizaje, es decir que peso tienen los Q estimado sobre el que tenemos
+gamma: 0.99  #Factor de descuento de las recompensas futuras, en el calculo de la Q, da mas peso a las ultimas recompensas
+
+# 5. Estrategia de exploración epsilon-greedy
+epsilon_strategy: "linear" #El descenso del epsilon, lo hacemos de forma lineal
+epsilon_max: 1.0 #Control del maximo epsilon por el que empezamos
+epsilon_min: 0.01 #Mínimo epsilon, donde ya es casi todo explotación
+percentage_target: 0.80 #La cantidad de episodios donde epsilon va bajando, si usamos 5000, pues el 80% que es 4000
