@@ -1,0 +1,1304 @@
+{
+  "sweep_config": {
+    "base_config": "configs/base.yaml",
+    "sweep_seed": 42,
+    "agents": [
+      "qlearning",
+      "double_qlearning"
+    ],
+    "alpha_values": [
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.5
+    ],
+    "bins_values": [
+      10,
+      15,
+      20,
+      25,
+      30
+    ]
+  },
+  "base_config": {
+    "env_id": "MountainCar-v0",
+    "seed": 42,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "bins": [
+      20,
+      20
+    ],
+    "total_episodes": 5000,
+    "eval_episodes": 100,
+    "log_interval": 500,
+    "alpha": 0.1,
+    "gamma": 0.99,
+    "epsilon_strategy": "linear",
+    "epsilon_max": 1.0,
+    "epsilon_min": 0.01,
+    "percentage_target": 0.8
+  },
+  "seed": 42,
+  "agents": [
+    "qlearning",
+    "double_qlearning"
+  ],
+  "alpha_values": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.5
+  ],
+  "bins_values": [
+    10,
+    15,
+    20,
+    25,
+    30
+  ],
+  "total_sweep_time_sec": 917.4626122000045,
+  "best_per_agent": {
+    "qlearning": {
+      "alpha": 0.3,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -147.36,
+      "std_reward": 23.835486149856475,
+      "success_rate_pct": 100.0
+    },
+    "double_qlearning": {
+      "alpha": 0.3,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -145.13,
+      "std_reward": 10.971467540853412,
+      "success_rate_pct": 100.0
+    }
+  },
+  "best_shared": {
+    "alpha": 0.05,
+    "bins": [
+      10,
+      10
+    ],
+    "mean_reward": -160.625,
+    "std_reward": 18.194720160621227,
+    "success_rate_pct": 100.0
+  },
+  "matrices": {
+    "qlearning": {
+      "mean_reward": [
+        [
+          -159.9,
+          -199.66,
+          -160.56,
+          -179.79,
+          -200.0
+        ],
+        [
+          -191.64,
+          -160.86,
+          -153.15,
+          -200.0,
+          -181.28
+        ],
+        [
+          -187.88,
+          -178.57,
+          -180.17,
+          -175.27,
+          -176.15
+        ],
+        [
+          -147.36,
+          -185.03,
+          -192.53,
+          -177.99,
+          -194.29
+        ],
+        [
+          -200.0,
+          -194.38,
+          -170.31,
+          -186.13,
+          -196.9
+        ]
+      ],
+      "std_reward": [
+        [
+          17.577542490348304,
+          3.382957286162509,
+          36.66369321276841,
+          10.588951789483225,
+          0.0
+        ],
+        [
+          7.869587028554928,
+          13.963538233556708,
+          23.663209841439517,
+          0.0,
+          18.956835178900512
+        ],
+        [
+          19.833950690671788,
+          16.861349293576712,
+          20.73309190641859,
+          18.777569065243775,
+          19.390912820184614
+        ],
+        [
+          23.835486149856475,
+          14.506863892654403,
+          8.894329654335957,
+          22.169571488867348,
+          12.259930668645724
+        ],
+        [
+          0.0,
+          10.332260159326227,
+          22.35338676800453,
+          15.537474054684694,
+          9.673158739522474
+        ]
+      ],
+      "success_rate_pct": [
+        [
+          100.0,
+          1.0,
+          80.0,
+          93.0,
+          0.0
+        ],
+        [
+          55.00000000000001,
+          89.0,
+          100.0,
+          0.0,
+          59.0
+        ],
+        [
+          45.0,
+          76.0,
+          48.0,
+          84.0,
+          71.0
+        ],
+        [
+          100.0,
+          83.0,
+          44.0,
+          59.0,
+          39.0
+        ],
+        [
+          0.0,
+          56.99999999999999,
+          68.0,
+          61.0,
+          25.0
+        ]
+      ],
+      "training_time_sec": [
+        [
+          17.083838200022,
+          18.441842900007032,
+          17.952236599987373,
+          18.379466900019906,
+          18.6865025999723
+        ],
+        [
+          17.816126599966083,
+          17.21528590004891,
+          17.995520199998282,
+          19.38293269998394,
+          19.061773199995514
+        ],
+        [
+          18.909123599994928,
+          18.296294100000523,
+          17.915004100010265,
+          17.837795300001744,
+          18.191844899964053
+        ],
+        [
+          17.716444599966053,
+          17.314077199960593,
+          18.048717900004704,
+          17.670246699999552,
+          17.410812200047076
+        ],
+        [
+          18.49336399999447,
+          18.146133099973667,
+          17.603381099994294,
+          18.589672600035556,
+          18.066151999984868
+        ]
+      ]
+    },
+    "double_qlearning": {
+      "mean_reward": [
+        [
+          -161.35,
+          -190.25,
+          -181.59,
+          -188.28,
+          -200.0
+        ],
+        [
+          -190.96,
+          -180.54,
+          -198.83,
+          -200.0,
+          -192.32
+        ],
+        [
+          -161.46,
+          -153.01,
+          -175.98,
+          -162.15,
+          -154.34
+        ],
+        [
+          -188.58,
+          -182.21,
+          -145.13,
+          -172.97,
+          -157.1
+        ],
+        [
+          -166.65,
+          -200.0,
+          -200.0,
+          -193.1,
+          -172.51
+        ]
+      ],
+      "std_reward": [
+        [
+          18.81189783089415,
+          8.917819240150587,
+          18.68480398612734,
+          13.38886104192586,
+          0.0
+        ],
+        [
+          16.54383268774198,
+          16.00776061790031,
+          1.5559884318336046,
+          0.0,
+          12.459438189581423
+        ],
+        [
+          23.5666798679831,
+          24.320154193590138,
+          15.514496446871874,
+          13.634056623030432,
+          17.495839505436713
+        ],
+        [
+          9.395935291390634,
+          18.691867215449612,
+          10.971467540853412,
+          20.738107435347132,
+          25.270338343599597
+        ],
+        [
+          21.140186848748524,
+          0.0,
+          0.0,
+          8.605230967266364,
+          21.76074217484321
+        ]
+      ],
+      "success_rate_pct": [
+        [
+          100.0,
+          69.0,
+          50.0,
+          65.0,
+          0.0
+        ],
+        [
+          28.999999999999996,
+          94.0,
+          44.0,
+          0.0,
+          43.0
+        ],
+        [
+          100.0,
+          91.0,
+          96.0,
+          98.0,
+          93.0
+        ],
+        [
+          77.0,
+          54.0,
+          100.0,
+          85.0,
+          100.0
+        ],
+        [
+          97.0,
+          0.0,
+          0.0,
+          44.0,
+          92.0
+        ]
+      ],
+      "training_time_sec": [
+        [
+          16.67543930001557,
+          17.345102999999654,
+          18.473662000033073,
+          19.805393800023012,
+          19.363949400023557
+        ],
+        [
+          17.076758400013205,
+          17.379919700033497,
+          17.952909099985845,
+          17.861126800009515,
+          18.197423300007358
+        ],
+        [
+          18.783615699969232,
+          17.429100399953313,
+          18.751316600013524,
+          17.630834799958393,
+          18.380034199974034
+        ],
+        [
+          17.935849000001326,
+          17.39369080000324,
+          17.246026199951302,
+          18.160098599968478,
+          17.252889099996537
+        ],
+        [
+          17.4303042999818,
+          18.37090439995518,
+          17.841931400005706,
+          17.765476900036447,
+          19.670304299972486
+        ]
+      ]
+    }
+  },
+  "records": [
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p05_b10",
+      "run_dir": "results\\sweep\\qlearning_a0p05_b10",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -159.9,
+      "std_reward": 17.577542490348304,
+      "mean_length": 159.9,
+      "std_length": 17.577542490348304,
+      "success_rate_pct": 100.0,
+      "training_time_sec": 17.083838200022,
+      "total_steps": 950719
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p05_b15",
+      "run_dir": "results\\sweep\\qlearning_a0p05_b15",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -199.66,
+      "std_reward": 3.382957286162509,
+      "mean_length": 199.66,
+      "std_length": 3.382957286162509,
+      "success_rate_pct": 1.0,
+      "training_time_sec": 18.441842900007032,
+      "total_steps": 961110
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p05_b20",
+      "run_dir": "results\\sweep\\qlearning_a0p05_b20",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -160.56,
+      "std_reward": 36.66369321276841,
+      "mean_length": 160.56,
+      "std_length": 36.66369321276841,
+      "success_rate_pct": 80.0,
+      "training_time_sec": 17.952236599987373,
+      "total_steps": 973569
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p05_b25",
+      "run_dir": "results\\sweep\\qlearning_a0p05_b25",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -179.79,
+      "std_reward": 10.588951789483225,
+      "mean_length": 179.79,
+      "std_length": 10.588951789483225,
+      "success_rate_pct": 93.0,
+      "training_time_sec": 18.379466900019906,
+      "total_steps": 991923
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p05_b30",
+      "run_dir": "results\\sweep\\qlearning_a0p05_b30",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -200.0,
+      "std_reward": 0.0,
+      "mean_length": 200.0,
+      "std_length": 0.0,
+      "success_rate_pct": 0.0,
+      "training_time_sec": 18.6865025999723,
+      "total_steps": 995883
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p10_b10",
+      "run_dir": "results\\sweep\\qlearning_a0p10_b10",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -191.64,
+      "std_reward": 7.869587028554928,
+      "mean_length": 191.64,
+      "std_length": 7.869587028554928,
+      "success_rate_pct": 55.00000000000001,
+      "training_time_sec": 17.816126599966083,
+      "total_steps": 957012
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p10_b15",
+      "run_dir": "results\\sweep\\qlearning_a0p10_b15",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -160.86,
+      "std_reward": 13.963538233556708,
+      "mean_length": 160.86,
+      "std_length": 13.963538233556708,
+      "success_rate_pct": 89.0,
+      "training_time_sec": 17.21528590004891,
+      "total_steps": 964980
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p10_b20",
+      "run_dir": "results\\sweep\\qlearning_a0p10_b20",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -153.15,
+      "std_reward": 23.663209841439517,
+      "mean_length": 153.15,
+      "std_length": 23.663209841439517,
+      "success_rate_pct": 100.0,
+      "training_time_sec": 17.995520199998282,
+      "total_steps": 957153
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p10_b25",
+      "run_dir": "results\\sweep\\qlearning_a0p10_b25",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -200.0,
+      "std_reward": 0.0,
+      "mean_length": 200.0,
+      "std_length": 0.0,
+      "success_rate_pct": 0.0,
+      "training_time_sec": 19.38293269998394,
+      "total_steps": 977323
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p10_b30",
+      "run_dir": "results\\sweep\\qlearning_a0p10_b30",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -181.28,
+      "std_reward": 18.956835178900512,
+      "mean_length": 181.28,
+      "std_length": 18.956835178900512,
+      "success_rate_pct": 59.0,
+      "training_time_sec": 19.061773199995514,
+      "total_steps": 984283
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p20_b10",
+      "run_dir": "results\\sweep\\qlearning_a0p20_b10",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -187.88,
+      "std_reward": 19.833950690671788,
+      "mean_length": 187.88,
+      "std_length": 19.833950690671788,
+      "success_rate_pct": 45.0,
+      "training_time_sec": 18.909123599994928,
+      "total_steps": 970808
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p20_b15",
+      "run_dir": "results\\sweep\\qlearning_a0p20_b15",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -178.57,
+      "std_reward": 16.861349293576712,
+      "mean_length": 178.57,
+      "std_length": 16.861349293576712,
+      "success_rate_pct": 76.0,
+      "training_time_sec": 18.296294100000523,
+      "total_steps": 952080
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p20_b20",
+      "run_dir": "results\\sweep\\qlearning_a0p20_b20",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -180.17,
+      "std_reward": 20.73309190641859,
+      "mean_length": 180.17,
+      "std_length": 20.73309190641859,
+      "success_rate_pct": 48.0,
+      "training_time_sec": 17.915004100010265,
+      "total_steps": 960658
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p20_b25",
+      "run_dir": "results\\sweep\\qlearning_a0p20_b25",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -175.27,
+      "std_reward": 18.777569065243775,
+      "mean_length": 175.27,
+      "std_length": 18.777569065243775,
+      "success_rate_pct": 84.0,
+      "training_time_sec": 17.837795300001744,
+      "total_steps": 970313
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p20_b30",
+      "run_dir": "results\\sweep\\qlearning_a0p20_b30",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -176.15,
+      "std_reward": 19.390912820184614,
+      "mean_length": 176.15,
+      "std_length": 19.390912820184614,
+      "success_rate_pct": 71.0,
+      "training_time_sec": 18.191844899964053,
+      "total_steps": 976282
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p30_b10",
+      "run_dir": "results\\sweep\\qlearning_a0p30_b10",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -147.36,
+      "std_reward": 23.835486149856475,
+      "mean_length": 147.36,
+      "std_length": 23.835486149856475,
+      "success_rate_pct": 100.0,
+      "training_time_sec": 17.716444599966053,
+      "total_steps": 987842
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p30_b15",
+      "run_dir": "results\\sweep\\qlearning_a0p30_b15",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -185.03,
+      "std_reward": 14.506863892654403,
+      "mean_length": 185.03,
+      "std_length": 14.506863892654403,
+      "success_rate_pct": 83.0,
+      "training_time_sec": 17.314077199960593,
+      "total_steps": 961155
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p30_b20",
+      "run_dir": "results\\sweep\\qlearning_a0p30_b20",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -192.53,
+      "std_reward": 8.894329654335957,
+      "mean_length": 192.53,
+      "std_length": 8.894329654335957,
+      "success_rate_pct": 44.0,
+      "training_time_sec": 18.048717900004704,
+      "total_steps": 980049
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p30_b25",
+      "run_dir": "results\\sweep\\qlearning_a0p30_b25",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -177.99,
+      "std_reward": 22.169571488867348,
+      "mean_length": 177.99,
+      "std_length": 22.169571488867348,
+      "success_rate_pct": 59.0,
+      "training_time_sec": 17.670246699999552,
+      "total_steps": 981663
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p30_b30",
+      "run_dir": "results\\sweep\\qlearning_a0p30_b30",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -194.29,
+      "std_reward": 12.259930668645724,
+      "mean_length": 194.29,
+      "std_length": 12.259930668645724,
+      "success_rate_pct": 39.0,
+      "training_time_sec": 17.410812200047076,
+      "total_steps": 975102
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p50_b10",
+      "run_dir": "results\\sweep\\qlearning_a0p50_b10",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -200.0,
+      "std_reward": 0.0,
+      "mean_length": 200.0,
+      "std_length": 0.0,
+      "success_rate_pct": 0.0,
+      "training_time_sec": 18.49336399999447,
+      "total_steps": 984199
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p50_b15",
+      "run_dir": "results\\sweep\\qlearning_a0p50_b15",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -194.38,
+      "std_reward": 10.332260159326227,
+      "mean_length": 194.38,
+      "std_length": 10.332260159326227,
+      "success_rate_pct": 56.99999999999999,
+      "training_time_sec": 18.146133099973667,
+      "total_steps": 987029
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p50_b20",
+      "run_dir": "results\\sweep\\qlearning_a0p50_b20",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -170.31,
+      "std_reward": 22.35338676800453,
+      "mean_length": 170.31,
+      "std_length": 22.35338676800453,
+      "success_rate_pct": 68.0,
+      "training_time_sec": 17.603381099994294,
+      "total_steps": 988802
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p50_b25",
+      "run_dir": "results\\sweep\\qlearning_a0p50_b25",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -186.13,
+      "std_reward": 15.537474054684694,
+      "mean_length": 186.13,
+      "std_length": 15.537474054684694,
+      "success_rate_pct": 61.0,
+      "training_time_sec": 18.589672600035556,
+      "total_steps": 991469
+    },
+    {
+      "agent": "qlearning",
+      "run_name": "qlearning_a0p50_b30",
+      "run_dir": "results\\sweep\\qlearning_a0p50_b30",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -196.9,
+      "std_reward": 9.673158739522474,
+      "mean_length": 196.9,
+      "std_length": 9.673158739522474,
+      "success_rate_pct": 25.0,
+      "training_time_sec": 18.066151999984868,
+      "total_steps": 990983
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p05_b10",
+      "run_dir": "results\\sweep\\double_qlearning_a0p05_b10",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -161.35,
+      "std_reward": 18.81189783089415,
+      "mean_length": 161.35,
+      "std_length": 18.81189783089415,
+      "success_rate_pct": 100.0,
+      "training_time_sec": 16.67543930001557,
+      "total_steps": 948546
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p05_b15",
+      "run_dir": "results\\sweep\\double_qlearning_a0p05_b15",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -190.25,
+      "std_reward": 8.917819240150587,
+      "mean_length": 190.25,
+      "std_length": 8.917819240150587,
+      "success_rate_pct": 69.0,
+      "training_time_sec": 17.345102999999654,
+      "total_steps": 982545
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p05_b20",
+      "run_dir": "results\\sweep\\double_qlearning_a0p05_b20",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -181.59,
+      "std_reward": 18.68480398612734,
+      "mean_length": 181.59,
+      "std_length": 18.68480398612734,
+      "success_rate_pct": 50.0,
+      "training_time_sec": 18.473662000033073,
+      "total_steps": 987256
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p05_b25",
+      "run_dir": "results\\sweep\\double_qlearning_a0p05_b25",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -188.28,
+      "std_reward": 13.38886104192586,
+      "mean_length": 188.28,
+      "std_length": 13.38886104192586,
+      "success_rate_pct": 65.0,
+      "training_time_sec": 19.805393800023012,
+      "total_steps": 997284
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p05_b30",
+      "run_dir": "results\\sweep\\double_qlearning_a0p05_b30",
+      "seed": 42,
+      "alpha": 0.05,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -200.0,
+      "std_reward": 0.0,
+      "mean_length": 200.0,
+      "std_length": 0.0,
+      "success_rate_pct": 0.0,
+      "training_time_sec": 19.363949400023557,
+      "total_steps": 999756
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p10_b10",
+      "run_dir": "results\\sweep\\double_qlearning_a0p10_b10",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -190.96,
+      "std_reward": 16.54383268774198,
+      "mean_length": 190.96,
+      "std_length": 16.54383268774198,
+      "success_rate_pct": 28.999999999999996,
+      "training_time_sec": 17.076758400013205,
+      "total_steps": 949732
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p10_b15",
+      "run_dir": "results\\sweep\\double_qlearning_a0p10_b15",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -180.54,
+      "std_reward": 16.00776061790031,
+      "mean_length": 180.54,
+      "std_length": 16.00776061790031,
+      "success_rate_pct": 94.0,
+      "training_time_sec": 17.379919700033497,
+      "total_steps": 965101
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p10_b20",
+      "run_dir": "results\\sweep\\double_qlearning_a0p10_b20",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -198.83,
+      "std_reward": 1.5559884318336046,
+      "mean_length": 198.83,
+      "std_length": 1.5559884318336046,
+      "success_rate_pct": 44.0,
+      "training_time_sec": 17.952909099985845,
+      "total_steps": 979451
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p10_b25",
+      "run_dir": "results\\sweep\\double_qlearning_a0p10_b25",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -200.0,
+      "std_reward": 0.0,
+      "mean_length": 200.0,
+      "std_length": 0.0,
+      "success_rate_pct": 0.0,
+      "training_time_sec": 17.861126800009515,
+      "total_steps": 991411
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p10_b30",
+      "run_dir": "results\\sweep\\double_qlearning_a0p10_b30",
+      "seed": 42,
+      "alpha": 0.1,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -192.32,
+      "std_reward": 12.459438189581423,
+      "mean_length": 192.32,
+      "std_length": 12.459438189581423,
+      "success_rate_pct": 43.0,
+      "training_time_sec": 18.197423300007358,
+      "total_steps": 997873
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p20_b10",
+      "run_dir": "results\\sweep\\double_qlearning_a0p20_b10",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -161.46,
+      "std_reward": 23.5666798679831,
+      "mean_length": 161.46,
+      "std_length": 23.5666798679831,
+      "success_rate_pct": 100.0,
+      "training_time_sec": 18.783615699969232,
+      "total_steps": 953050
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p20_b15",
+      "run_dir": "results\\sweep\\double_qlearning_a0p20_b15",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -153.01,
+      "std_reward": 24.320154193590138,
+      "mean_length": 153.01,
+      "std_length": 24.320154193590138,
+      "success_rate_pct": 91.0,
+      "training_time_sec": 17.429100399953313,
+      "total_steps": 956273
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p20_b20",
+      "run_dir": "results\\sweep\\double_qlearning_a0p20_b20",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -175.98,
+      "std_reward": 15.514496446871874,
+      "mean_length": 175.98,
+      "std_length": 15.514496446871874,
+      "success_rate_pct": 96.0,
+      "training_time_sec": 18.751316600013524,
+      "total_steps": 964357
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p20_b25",
+      "run_dir": "results\\sweep\\double_qlearning_a0p20_b25",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -162.15,
+      "std_reward": 13.634056623030432,
+      "mean_length": 162.15,
+      "std_length": 13.634056623030432,
+      "success_rate_pct": 98.0,
+      "training_time_sec": 17.630834799958393,
+      "total_steps": 977137
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p20_b30",
+      "run_dir": "results\\sweep\\double_qlearning_a0p20_b30",
+      "seed": 42,
+      "alpha": 0.2,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -154.34,
+      "std_reward": 17.495839505436713,
+      "mean_length": 154.34,
+      "std_length": 17.495839505436713,
+      "success_rate_pct": 93.0,
+      "training_time_sec": 18.380034199974034,
+      "total_steps": 990307
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p30_b10",
+      "run_dir": "results\\sweep\\double_qlearning_a0p30_b10",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -188.58,
+      "std_reward": 9.395935291390634,
+      "mean_length": 188.58,
+      "std_length": 9.395935291390634,
+      "success_rate_pct": 77.0,
+      "training_time_sec": 17.935849000001326,
+      "total_steps": 981078
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p30_b15",
+      "run_dir": "results\\sweep\\double_qlearning_a0p30_b15",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -182.21,
+      "std_reward": 18.691867215449612,
+      "mean_length": 182.21,
+      "std_length": 18.691867215449612,
+      "success_rate_pct": 54.0,
+      "training_time_sec": 17.39369080000324,
+      "total_steps": 975062
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p30_b20",
+      "run_dir": "results\\sweep\\double_qlearning_a0p30_b20",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -145.13,
+      "std_reward": 10.971467540853412,
+      "mean_length": 145.13,
+      "std_length": 10.971467540853412,
+      "success_rate_pct": 100.0,
+      "training_time_sec": 17.246026199951302,
+      "total_steps": 957551
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p30_b25",
+      "run_dir": "results\\sweep\\double_qlearning_a0p30_b25",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -172.97,
+      "std_reward": 20.738107435347132,
+      "mean_length": 172.97,
+      "std_length": 20.738107435347132,
+      "success_rate_pct": 85.0,
+      "training_time_sec": 18.160098599968478,
+      "total_steps": 974199
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p30_b30",
+      "run_dir": "results\\sweep\\double_qlearning_a0p30_b30",
+      "seed": 42,
+      "alpha": 0.3,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -157.1,
+      "std_reward": 25.270338343599597,
+      "mean_length": 157.1,
+      "std_length": 25.270338343599597,
+      "success_rate_pct": 100.0,
+      "training_time_sec": 17.252889099996537,
+      "total_steps": 969638
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p50_b10",
+      "run_dir": "results\\sweep\\double_qlearning_a0p50_b10",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        10,
+        10
+      ],
+      "mean_reward": -166.65,
+      "std_reward": 21.140186848748524,
+      "mean_length": 166.65,
+      "std_length": 21.140186848748524,
+      "success_rate_pct": 97.0,
+      "training_time_sec": 17.4303042999818,
+      "total_steps": 995963
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p50_b15",
+      "run_dir": "results\\sweep\\double_qlearning_a0p50_b15",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        15,
+        15
+      ],
+      "mean_reward": -200.0,
+      "std_reward": 0.0,
+      "mean_length": 200.0,
+      "std_length": 0.0,
+      "success_rate_pct": 0.0,
+      "training_time_sec": 18.37090439995518,
+      "total_steps": 996500
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p50_b20",
+      "run_dir": "results\\sweep\\double_qlearning_a0p50_b20",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        20,
+        20
+      ],
+      "mean_reward": -200.0,
+      "std_reward": 0.0,
+      "mean_length": 200.0,
+      "std_length": 0.0,
+      "success_rate_pct": 0.0,
+      "training_time_sec": 17.841931400005706,
+      "total_steps": 988886
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p50_b25",
+      "run_dir": "results\\sweep\\double_qlearning_a0p50_b25",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        25,
+        25
+      ],
+      "mean_reward": -193.1,
+      "std_reward": 8.605230967266364,
+      "mean_length": 193.1,
+      "std_length": 8.605230967266364,
+      "success_rate_pct": 44.0,
+      "training_time_sec": 17.765476900036447,
+      "total_steps": 989358
+    },
+    {
+      "agent": "double_qlearning",
+      "run_name": "double_qlearning_a0p50_b30",
+      "run_dir": "results\\sweep\\double_qlearning_a0p50_b30",
+      "seed": 42,
+      "alpha": 0.5,
+      "bins": [
+        30,
+        30
+      ],
+      "mean_reward": -172.51,
+      "std_reward": 21.76074217484321,
+      "mean_length": 172.51,
+      "std_length": 21.76074217484321,
+      "success_rate_pct": 92.0,
+      "training_time_sec": 19.670304299972486,
+      "total_steps": 985649
+    }
+  ]
+}

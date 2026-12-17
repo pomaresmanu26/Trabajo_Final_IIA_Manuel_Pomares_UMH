@@ -1,0 +1,21 @@
+#Vamos a declarar los parametros que nos van a servir para el barrido
+#El barrido de hiperparametros viene explicado mejor en sweep pero basicamente aqui ponemos los valores a analizar como posibles hiperparametros
+#La otra clase los lee y los compara, y elige cual es el mejor de los que hay aquí
+
+
+
+#Importamos todo lo que hay en la base.yaml (entorno, gamma, epsilon, total_episodes, eval_episodes)
+#Esto lo hacemos para no tener que ponernos aqui a redefinir todo, y que si cambiamos uno se cambie en las 2
+
+base_config: "configs/base.yaml"
+
+#Semilla fija para comparar todas las combinaciones bajo las mismas condiciones
+sweep_seed: 42
+
+#Agentes incluidos en el barrido (Guía Ap. 6.3: mismas condiciones para ambos)
+agents: ["qlearning", "double_qlearning"]
+
+#Rejilla 2D de hiperparámetros (5 x 5 = 25 combinaciones por agente)
+#Son los hiperparámetros que vamos a utilizar en el barrido, la tasa de aprendizaje y la discretizacion (el tamaño)
+alpha_values: [0.05, 0.1, 0.2, 0.3, 0.5]
+bins_values: [10, 15, 20, 25, 30]
