@@ -24,7 +24,7 @@ class RandomAgent:
         Solo usa el propio self que ya esta definido, los parametros se mantienen por la mera estructura.
         Como luego vamos a llamar a una accion cualquiera haga esto, dejamos los parametros para que no de error
         """
-        return int(self.rng.integers(0, self.n_actions))#Sortemos un numero, que luego será accion entre 0 y 3, y la pasamos como entero por si acaso
+        return int(self.rng.integers(0, self.n_actions))#Sortemos un numero, que luego será accion entre 0 y 2, y la pasamos como entero por si acaso
 
     """
     Las ultimas tres funciones no sirven de nada ya que no hay tabla q porque esto no aprende es full random
@@ -45,7 +45,7 @@ class RandomAgent:
 
 class QLearning:
     """
-    Es el segundo actor, la clase QLearning, un método off-olicy que va ajustando una tabla Q con lo que hay que hacer
+    Es el segundo actor, la clase QLearning, un método off-policy que va ajustando una tabla Q con lo que hay que hacer
     Este metodo basicamente actualiza la tabla Q, que es la de retornos esperados al realizar una accion a en un estado s
     La idea es maximizar ese retorno cogiendo en cada paso el paso que mejor venga, y actualizando las celdas muy importante, suponiendo que cogemos el mejor de los casos siempre
     Para actualizar una celda Q, el metodo Q-learning solo necesita al estado al que se ha llegado, y de el lee cual es la mejor Q esperada.
@@ -143,82 +143,127 @@ class QLearning:
 
 
 class DoubleQLearning:
-    """Método 2 (para subir nota): Double Q-learning tabular (van Hasselt, 2010).
-
-    Diferencia respecto a Q-learning visto en clase (Guía del proyecto, Apartado 5):
-        Q-learning estándar usa la misma tabla Q para seleccionar la mejor acción
-        siguiente (argmax) y para estimar su valor (max), lo que introduce un sesgo
-        positivo de sobreestimación. Double Q-learning mantiene dos tablas independientes
-        (Q_A y Q_B) y desacopla la selección de la evaluación.
+    """
+    Este es el segundo método (tercero contando el agente random) y es otro método tabular que estima los valores a partir de una Q-table
+    El metodo es muy parecido al Qlearning normal, la diferencia esta a la hora de seleccionar las acciones y actualizar la tabla Q
+    Double Q-learning mantiene la formula (bueno la de nuevo = viejo + alpha*[chorizo] por supuesto) de encontrar la siguiente celda mirando la mejor accion en el estado al que hemos llegado
+    Sin embargo, la diferencia que presenta es que en este caso para evitar los errores y el ruido utiliza 2 tablas Q independientes.
+    El problema de Q table es que a veces los valores Q tienen errores y salen muy grandes, entonces lo que hacemos es para un estado en una tabla miramos la accion con mayor valor
+    pero NO USAMOS ESE VALOR para actualizar la tabla, si no que usamos el valor de esa accion en otra tabla complementaria.
+    El propio método elige que tabla usar cada vez, es decir, que tabla actualizar con una probabilidad 50/50
+    Y para explotar ?? A la hora de utilizar lo aprendido, bien sea para explotar o para testear, utilizamos el promedio entre ambas tablas (o la suma) y pues simplemente segun el estado donde estemos cogemos la mejora acción, como en todos.
     """
 
-    def __init__(
-        self,
-        bins: tuple[int, int],
-        n_actions: int,
-        alpha: float,
-        gamma: float,
-        rng: np.random.Generator,
-    ):
+    def __init__(self,bins: tuple[int, int],n_actions: int,alpha: float,gamma: float,rng: np.random.Generator,):
+        """
+        El constructor es identico casi al de Q-learning, recibe los hiperparametros se los guarda y tal. La diferencia es a la hora de crear la tabla Q
+        Double Q-learning utiliza 2 tablas Q de mismo tamaño, por tanto, la tabla se crea igual que en Q-learning normal, pero en vez de una, se hacen 2.
+
+        :param bins: El numero de estados (discretos)
+        :param n_actions: El numero de acciones
+        :param alpha: La tasa de aprendizaje
+        :param gamma: El valor que se le da a las ultimos pasos
+        :param rng: La semilla aleatoria
+        """
         self.bins = tuple(int(b) for b in bins)
         self.n_actions = int(n_actions)
         self.learning_rate = float(alpha)
         self.discount_rate = float(gamma)
         self.rng = rng
 
-        # Dos estimadores independientes Q_A(s, a) y Q_B(s, a) inicializados a cero
+        # Como podemos ver, 2 tablas Q diferenciadas.
         self.q_table_a = np.zeros((*self.bins, self.n_actions), dtype=np.float64)
         self.q_table_b = np.zeros((*self.bins, self.n_actions), dtype=np.float64)
 
-    @property
+    @property # Esto es recordemos para poder leer el método como un atributo, de la forma DoubleQLearning.q_table, sin parentesis
     def q_table(self) -> np.ndarray:
-        """Tabla Q combinada (promedio de Q_A y Q_B) para visualización de V(s) y política."""
+        """
+        Tabla Q combinada (promedio de Q_A y Q_B) para visualización de V(s) y política.
+        Devolvemos el promedio porque es la tabla con la que realmente se estima, con el promedio de las 2 tablas.
+        El codigo super sencillo, la mitad de la suma de 2, una media de toda la vida.
+        """
         return 0.5 * (self.q_table_a + self.q_table_b)
 
     def select_action(self, state_d: tuple[int, int], epsilon: float) -> int:
-        """Política epsilon-greedy sobre la suma Q_A(s, a) + Q_B(s, a) (van Hasselt, 2010)."""
+        """
+        Vale esto es la seleccion de acciones, que es muy simple igualmente
+        Si el numero creado random, con la uniforme 1,0 es menor que el epsilon, simplemente pues valor random porque estamos explorando
+        Si sale explotar, cogemos la mejor accion desde el estado donde estemos, como siempre, pero la tabla Q que se usa es EL PROMEDIO o la de la suma.
+        Esto ya esta comentado antes, la tabla que se coge para el valor óptimo realmente es la del promedio, la que quita los ruidos
+
+        :param state_d: El estado actual discretizado
+        :param epsilon: El valor del epsilon, probabilidad de explorar
+        :return: La accion con mayor Q estimado para el estado state_d o la accion al azar, la accion a tomar basicamente
+        """
         if self.rng.random() < epsilon:
             return int(self.rng.integers(0, self.n_actions))
         combined_q = self.q_table_a[state_d] + self.q_table_b[state_d]
         return int(np.argmax(combined_q))
 
-    def update_q_table(
-        self,
-        state_d: tuple[int, int],
-        action: int,
-        next_state_d: tuple[int, int],
-        reward: float,
-        terminated: bool,
-    ) -> None:
-        """Con probabilidad 0.5 actualiza Q_A evaluando con Q_B; con 0.5 actualiza Q_B con Q_A."""
-        if self.rng.random() < 0.5:
-            # 1. Q_A elige la acción óptima en s'
-            best_action = int(np.argmax(self.q_table_a[next_state_d]))
-            # 2. Q_B valora esa acción (desacoplamiento selección vs. evaluación)
+    def update_q_table(self,state_d: tuple[int, int],action: int,next_state_d: tuple[int, int],reward: float,terminated: bool,) -> None:
+        """
+        Vale aquí es donde se aplica realmente el double Q-learning, en cambiar las tablas Q.
+        Lo primero que se hace, como ya sabemos, es sortear que tabla se va a usar. Usamos la semilla que ya hemos definido
+        Hay la misma probabilidad para las 2, por tanto, si sale menor de 0.5 hace una, si sale mayor, la otra
+
+        Lo que hace, si elige actualizar la tabla a, busca en el estado s' la mejor accion en Q_a (llamemosla a'), pero NO USA ESE VALOR
+        Realmente, para luego actualizar la tabla Q_a el valor que usa es el Q_b(s',a'), que es la característica principal del double Q-learning
+        Luego, si el valor que sale es mayor que 0.5 pues actualiza la otra, la tabla B.
+
+        Para actualizarla, pues lo que he comentado, como un Q-learning normal pero usando el valor de la otra tabla, que ha salido como mejor en la tabla a actualizar. Si estamos actualizando A:
+        Q_A(s,a) = Q_A(s,a) + alpha*[recompensa + gamma*Q_B(s',a') - Q_A(s,a)]
+        a' = arg max_a'(Q_A(s',a'))
+
+        :param state_d: El estado discretizado
+        :param action: La accion tomada desde el estado
+        :param next_state_d: El estado al que llegamos tomando action
+        :param reward: La recompensa obtenida (-1)
+        :param terminated: Si el estado es terminal
+        """
+        if self.rng.random() < 0.5:#Actualiza A
+            # Elegimos la opcion optima en A
+            best_action = int(np.argmax(self.q_table_a[next_state_d]))#OJO usamos argmax porque queremos el indice del valor, no el valor. Luego ese indice lo metemos para sacar el valor maximo pero de la otra tabla
+
+            # Cogemos el valor que tiene esa acción optima en B (o si es terminal que es 0)
             next_q = 0.0 if terminated else float(self.q_table_b[next_state_d][best_action])
+
+            # Calculamos el objetivo, lo que va dentro del chorizo que multiplica alpha
             td_target = reward + self.discount_rate * next_q
-            self.q_table_a[state_d][action] += self.learning_rate * (
-                td_target - self.q_table_a[state_d][action]
-            )
-        else:
-            # 1. Q_B elige la acción óptima en s'
+
+            #Sumamos todo siguiendo la formula
+            self.q_table_a[state_d][action] += self.learning_rate * (td_target - self.q_table_a[state_d][action])
+        else:#Actualiza B
+            # Elegimos la opcion optima en B
             best_action = int(np.argmax(self.q_table_b[next_state_d]))
-            # 2. Q_A valora esa acción
+
+            # Cogemos el valor que tiene esa acción optima en A (o si es terminal que es 0)
             next_q = 0.0 if terminated else float(self.q_table_a[next_state_d][best_action])
+
+            # Calculamos el objetivo, lo que va dentro del chorizo que multiplica alpha
             td_target = reward + self.discount_rate * next_q
-            self.q_table_b[state_d][action] += self.learning_rate * (
-                td_target - self.q_table_b[state_d][action]
-            )
+
+            # Sumamos todo siguiendo la formula
+            self.q_table_b[state_d][action] += self.learning_rate * (td_target - self.q_table_b[state_d][action])
 
     def save_q_table(self, filename: str) -> None:
-        """Guarda ambas tablas apiladas en un único archivo .npy."""
+        """
+        Guarda ambas tablas apiladas en un único archivo .npy.
+
+        :param filename: El nombre del archivo
+        """
         stacked = np.stack([self.q_table_a, self.q_table_b], axis=0)
         with open(filename, "wb") as f:
             np.save(f, stacked)
 
     def read_q_table(self, filename: str) -> None:
-        """Carga Q_A y Q_B desde el archivo .npy guardado."""
+        """
+        Carga Q_A y Q_B desde el archivo .npy guardado.
+
+        :param filename: El nombre del archivo
+        """
         with open(filename, "rb") as f:
             stacked = np.load(f)
+
+        #Cada mochuelo a su olivo o bueno, cada tabla donde le toca
         self.q_table_a = stacked[0]
         self.q_table_b = stacked[1]

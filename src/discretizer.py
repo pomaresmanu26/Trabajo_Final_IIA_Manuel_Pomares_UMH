@@ -9,7 +9,7 @@ class StateDiscretizer:
     habiamos definido y en los hiperparametros
     """
 
-    def __init__(self, low: np.ndarray, high: np.ndarray, bins: tuple[int, int] = (20, 20)):
+    def __init__(self, low: np.ndarray, high: np.ndarray, bins: tuple[int, int]):
         """
         Constructor de la clase StateDiscretizer, la que nos sirve para discretizar el entorno continuo
 

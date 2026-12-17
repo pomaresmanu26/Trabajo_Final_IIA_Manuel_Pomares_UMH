@@ -4,7 +4,8 @@ import numpy as np
 class EpsilonGreedy:
     """
     Clase base para estrategias epsilon-greedy, que nos permite en cada paso decidir entre explorar para aprender o explotar lo conocido
-
+    Esta clase controla los valores de epsilon, y la estrategia de descenso que tenga. Además da los pasos en el mismo.
+    Tambien, con el valor de epsiolon que tiene, sortea la accion entre explorar y explotar
     """
 
     def __init__(self,epsilon_max: float,epsilon_min: float,total_episodes: int,percentage_target: float,rng: np.random.Generator,):
