@@ -1,0 +1,249 @@
+\documentclass[10pt,a4paper]{article}
+
+% --- Codificación, idioma y márgenes ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.0cm]{geometry}
+
+% --- Matemáticas, tablas, figuras y estilo ---
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small,labelfont=bf}
+
+% --- Enlaces (cargar al final del preámbulo) ---
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!60!black,citecolor=blue!50!black]{hyperref}
+
+% --- Marca temporal para los bloques que redactas tú ---
+\newcommand{\todo}[1]{\par\medskip\noindent\textcolor{red!70!black}{\textbf{[REDACTAR]} \textit{#1}}\par\medskip}
+
+% --- Ayudante para insertar figura o recuadro si aún no se ha subido el PNG ---
+\newcommand{\figuraSegura}[3]{%
+  \IfFileExists{#1}{%
+    \includegraphics[width=#2\linewidth]{#1}%
+  }{%
+    \fbox{\parbox{0.9\linewidth}{\centering\vspace{1.0cm}%
+      \small\texttt{#3} aún no está subida en Overleaf.\\
+      Sube el archivo dentro de la carpeta \texttt{figures/} y pulsa \textbf{Recompile}.%
+      \vspace{1.0cm}}}%
+  }%
+}
+
+\begin{document}
+% ==============================================================================
+% PORTADA (no computa en el límite de 6 páginas)
+% ==============================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{1.8cm}
+  {\Large\textbf{Universidad Miguel Hernández de Elche}\par}
+  \vspace{0.3cm}
+  {\large Grado en Ciencia de Datos e Inteligencia Artificial\par}
+  {\normalsize Introducción a la Inteligencia Artificial --- Curso 2026/2027\par}
+
+  \vspace{3.0cm}
+  \rule{\linewidth}{0.8pt}\\[0.5cm]
+  {\huge\textbf{Aprendizaje por refuerzo tabular en \texttt{MountainCar-v0}: comparación entre Q-learning y Double Q-learning}\par}
+  \vspace{0.2cm}
+  {\large Trabajo final de la asignatura\par}
+  \rule{\linewidth}{0.8pt}
+
+  \vspace{2.8cm}
+  {\large\textbf{Autor:} Manuel Pomares Moltó\par}
+  \vspace{0.35cm}
+  {\large\textbf{Profesor:} Juan José Cabrera Mora\par}
+  \vspace{0.35cm}
+  {\large\textbf{Repositorio público de GitHub:}\\[0.15cm]
+  \small\url{https://github.com/pomaresmanu26/Trabajo_Final_IIA_Manuel_Pomares_UMH}\par}
+
+  \vfill
+  {\normalsize Elche, 18 de diciembre de 2026\par}
+\end{titlepage}
+
+% ==============================================================================
+% CUERPO DE LA MEMORIA (MÁXIMO 6 PÁGINAS: SECCIONES 1 A 8)
+% ==============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Introducción}
+En el siguiente informe se aborda la tarea de la implementación de
+diferentes agentes de aprendizaje por refuerzo con el objetivo de conseguir
+una política lo más cercana posible a la óptima, es decir, una ``estrategia''
+lo mejor posible para resolver un entorno de \texttt{Gymnasium}, en concreto,
+el entorno \texttt{MountainCar-v0}.
+
+Este entorno consta de dos colinas donde un coche deberá subir a la colina
+más grande, tomando el suficiente impulso con la otra colina más pequeña
+para subirla, ya que recibe una recompensa escasa ($-1$ por paso) y exige
+explorar bien para descubrir ese balanceo. Se eligió como entorno a estudiar
+ya que es sencillo, discretizable y permite métodos tabulares. Me interesó
+esa parte ya que me permitía entender de forma más cómoda el funcionamiento
+de un MDP sin ir a entornos o métodos más complejos, y porque también
+presentaba un bajo tiempo de entrenamiento y evaluación a nivel de CPU.
+
+El objetivo final es comparar entre tres agentes y ver cuál lo hace mejor, e
+intentar sacar una política que nos permita llegar a la meta en el mayor número
+de casos y en el menor número de pasos posible. Para ello, presento un agente
+aleatorio (\textit{baseline}), que elige las acciones al azar, y dos agentes
+tabulares: Q-learning (visto en clase) y su extensión Double Q-learning (no
+vista en clase). De esta forma, busco ver cómo funciona cada uno de ellos y
+entrenarlos lo suficiente bajo las mismas condiciones (barrido de
+hiperparámetros, varias semillas y evaluación separada) para obtener la mejor
+política posible.
+
+\section{Entorno y formulación como MDP}
+El problema se modela mediante el entorno \texttt{MountainCar-v0} de \texttt{Gymnasium}, formulado como un Proceso de Decisión de Markov (MDP) $\langle \mathcal{S}, \mathcal{A}, T, R, \gamma \rangle$:
+
+\begin{itemize}
+  \item \textbf{Espacio de estados continuo ($\mathcal{S} \subset \mathbb{R}^2$):} cada observación es $s_t = (x_t, v_t)$, con posición horizontal $x_t \in [-1{,}2,\; 0{,}6]$ (fondo del valle en $x \approx -0{,}52$; meta en $x = 0{,}5$) y velocidad $v_t \in [-0{,}07,\; 0{,}07]$. Al inicio de cada episodio, $x_0 \sim \mathcal{U}(-0{,}6,\; -0{,}4)$ y $v_0 = 0$.
+  \item \textbf{Discretización ($\mathcal{S}_{\mathrm{disc}}$):} los métodos tabulares requieren un número finito de pares $(s, a)$. En \texttt{src/discretizer.py} está la función que permite discretizar el estado: cogiendo el mínimo y máximo del estado continuo y el número de intervalos uniformes, devuelve el par de índices discretos (posición y velocidad) donde encaja el estado continuo. Para la configuración final ($25 \times 25$) resultan $625$ estados discretos y $1\,875$ pares $(s,a)$.
+  \item \textbf{Espacio de acciones ($\mathcal{A}$):} tres acciones discretas: $a=0$ (acelerar a la izquierda), $a=1$ (sin fuerza) y $a=2$ (acelerar a la derecha).
+  \item \textbf{Dinámica de transición ($T$):} el agente no conoce la dinámica de transición, es decir, las probabilidades para pasar de un estado a otro ni cómo funciona por dentro el entorno. En los agentes tabulares que utilizamos, esta ni siquiera se estima, sino que utilizan la tabla $Q$ de retornos esperados para elegir la política de acciones.
+  \item \textbf{Función de recompensa ($R$):} $R(s_t, a_t, s_{t+1}) = -1$ en cada paso. Al ser una recompensa escasa y retardada, maximizar el retorno equivale a coronar la cima en el menor número de pasos posible.
+  \item \textbf{Factor de descuento ($\gamma$):} se fija $\gamma = 0{,}99$ (horizonte largo), necesario para que las decisiones en el fondo del valle valoren la meta tras más de $100$ pasos de balanceo.
+  \item \textbf{Terminación y truncamiento:} el episodio termina con éxito (\texttt{terminated=True}) cuando $x_{t+1} \ge 0{,}5$, con valor futuro nulo ($0$). Se trunca (\texttt{truncated=True}) al alcanzar $T_{\max} = 200$ pasos sin llegar a la meta, conservando el \textit{bootstrapping} del valor futuro.
+\end{itemize}
+
+\section{Métodos}
+Todos los agentes comparten una interfaz común (\texttt{src/agents.py}) con control explícito de semillas mediante generadores locales (\texttt{np.random.Generator}) y política de exploración $\varepsilon$-greedy con decaimiento lineal (\texttt{src/epsilon\_greedy.py}).
+
+\subsection{Baseline: agente aleatorio (\texttt{RandomAgent})}
+Selecciona acciones de manera uniforme en $\mathcal{A}=\{0,1,2\}$ independientemente del estado y no realiza actualizaciones. Es con lo que podemos comparar: teniendo un agente aleatorio podemos ver si nuestras implementaciones funcionan mejor que si directamente escogiésemos siempre la acción al azar.
+
+\subsection{Método 1: Q-learning tabular (\texttt{QLearning})}
+El primer agente tabular planteado es el Q-learning estándar \cite{watkins1992}. Aquí se estima una tabla $Q$ de retornos esperados que se va actualizando en cada paso de un episodio de entrenamiento.
+
+El método Q-learning, al igual que el otro, actualiza la propia tabla $Q$ con las estimaciones que él mismo ha creado (\textit{bootstrapping}). Después de realizar una acción cualquiera, actualiza la tabla $Q$ utilizando el retorno esperado de la mejor acción en el estado al que se ha movido, aunque esa acción no se haya tomado, regulado por la tasa de aprendizaje $\alpha$:
+\begin{equation}
+  Q(s, a) \leftarrow Q(s, a) + \alpha \Bigl[ r + \gamma \cdot \mathbb{I}(\neg \text{terminated}) \max_{a'} Q(s', a') - Q(s, a) \Bigr].
+\end{equation}
+En la configuración final ($25 \times 25 \times 3$), la tabla almacena $1\,875$ valores \texttt{float64} ($\approx 15\text{ KB}$).
+
+\subsection{Método 2: Double Q-learning (\texttt{DoubleQLearning})}
+Implementación propia basada en van Hasselt \cite{vanhasselt2010} (véase también Sutton y Barto \cite{sutton2018}, sec.~6.7). En Q-learning estándar, la misma tabla \textbf{selecciona} ($\arg\max$) y \textbf{evalúa} ($\max$) la mejor acción futura, lo que puede provocar sesgo de maximización (sobreestimación optimista) cuando existen errores de estimación derivados de la discretización y la exploración.
+
+Lo que hace Double Q-learning es mantener dos tablas ($Q_A$ y $Q_B$) y elegir actualizar una de ellas al azar con probabilidad $0{,}5$ en cada paso. Evalúa qué acción del siguiente estado va a tomar con la tabla a actualizar, pero a la hora de actualizar usa el valor de esa acción en la otra tabla para, como habíamos dicho antes, evitar el sesgo o la sobreestimación. El resto del ajuste de la tabla $Q$ funciona igual que en Q-learning normal:
+\begin{align}
+  Q_A(s, a) &\leftarrow Q_A(s, a) + \alpha \Bigl[ r + \gamma \cdot \mathbb{I}(\neg \text{terminated})\, Q_B\!\bigl(s',\, \arg\max_{a'} Q_A(s', a')\bigr) - Q_A(s, a) \Bigr], \\
+  Q_B(s, a) &\leftarrow Q_B(s, a) + \alpha \Bigl[ r + \gamma \cdot \mathbb{I}(\neg \text{terminated})\, Q_A\!\bigl(s',\, \arg\max_{a'} Q_B(s', a')\bigr) - Q_B(s, a) \Bigr].
+\end{align}
+Luego, a la hora de elegir la acción, Q-learning directamente consultaba la fila del estado discreto donde se encontraba y devolvía la acción de mayor valor. Aquí se hace lo mismo, pero usando las dos tablas combinadas (en código $Q_A + Q_B$, equivalente en $\arg\max$ a la tabla media $\bar{Q} = 0{,}5(Q_A+Q_B)$ empleada para visualizar $V(s)$).
+
+La implementación de los tres agentes es muy parecida: cada uno tiene su clase con un método que elige la acción según la forma en que actúa el agente, y los métodos tabulares añaden métodos para actualizar la tabla $Q$ de la forma comentada, así como para guardarla y leerla de archivos ya creados.
+
+\section{Diseño experimental}
+Todos los parámetros se fijaron antes de ejecutar los experimentos en ficheros YAML (\texttt{configs/base.yaml}, \texttt{configs/sweep.yaml} y \texttt{configs/final.yaml}), sin hiperparámetros escritos a mano en el código.
+
+\begin{itemize}
+  \item \textbf{Hardware y entorno de ejecución:} todos los experimentos se ejecutaron íntegramente en CPU (sin aceleración GPU; gráfica integrada \textit{Intel(R) Graphics} no utilizada) en un equipo con procesador \textbf{Intel(R) Core(TM) 7 240H} (10 núcleos, 16 procesadores lógicos, 2,50\,GHz base, caché L3 de 24,0\,MB) y \textbf{32\,GB de RAM}.
+  \item \textbf{Barrido de hiperparámetros (\texttt{configs/sweep.yaml}):} rejilla $5 \times 5$ sobre $\alpha \in \{0{,}05,\, 0{,}1,\, 0{,}2,\, 0{,}3,\, 0{,}5\}$ y rejillas cuadradas \textit{bins} $\in \{10,\, 15,\, 20,\, 25,\, 30\}$ por variable, para Q-learning y Double Q-learning ($50$ ejecuciones; semilla $42$, $5\,000$ episodios, $\varepsilon: 1{,}0 \to 0{,}01$ lineal hasta el $80\,\%$ del entrenamiento). Tiempo total: $917{,}5\text{ s}$ ($15{,}29\text{ min}$; entre $16{,}68$ y $19{,}81\text{ s}$ por ejecución).
+  \item \textbf{Experimento final y criterio de parada (\texttt{configs/final.yaml}):} se eligieron $\alpha = 0{,}2$ y \textit{bins} $= [25, 25]$ a partir del barrido (Sección~\ref{sec:resultados}). Para mejorar la cobertura de los $1\,875$ pares $(s,a)$, el presupuesto se fijó en $10\,000$ episodios para los tres agentes por igual, con $5$ semillas independientes ($0, 1, 2, 3, 4$), $\gamma = 0{,}99$ y decaimiento lineal de $\varepsilon$ de $1{,}0$ a $0{,}01$ hasta el episodio $8\,000$.
+  \item \textbf{Evaluación separada y métricas:} tras entrenar, cada política se evalúa en modo voraz ($\varepsilon = 0$) sobre $100$ episodios no vistos con semillas emparejadas (\texttt{eval\_seed} $= 10\,000 + \text{seed}$). Las métricas agregadas usan media $\pm$ desviación típica poblacional (\texttt{ddof=0} en NumPy). Para eficiencia de muestras se fijó de antemano el umbral de media móvil de $100$ episodios $\ge -160{,}0$.
+\end{itemize}
+
+\section{Resultados}\label{sec:resultados}
+
+\subsection{Barrido de hiperparámetros}
+La Figura~\ref{fig:sweep} muestra el retorno medio de evaluación ($\varepsilon = 0$) y la tasa de éxito en la rejilla $\alpha \times \text{bins}$. Aunque los picos individuales más altos aparecen en $\alpha=0{,}3$ (\texttt{Q-learning} con $[10,10]$: $-147{,}36$, $100\,\%$; \texttt{Double Q-learning} con $[20,20]$: $-145{,}13$, $100\,\%$), ambas combinaciones de hiperparámetros no funcionan del todo bien para el otro agente y, como queremos mantener los mismos hiperparámetros para la evaluación final de las cinco semillas, las descartamos. La mejor celda compartida en $\alpha=0{,}05$, $[10,10]$ ($-159{,}90$ y $-161{,}35$, $100\,\%$ ambos) también está rodeada de caídas bruscas en celdas vecinas; es decir, aunque sí se vea que es la mejor celda compartida, realmente está muy al extremo y los valores contiguos no inspiran mucha confianza, así que también la descartamos. En cambio, la fila $\alpha=0{,}2$ forma la meseta más robusta: media conjunta de $-170{,}50$ ($80{,}2\,\%$ de éxito), con Double Q-learning entre $91\,\%$ y $100\,\%$ en las cinco discretizaciones (media $-161{,}39$, $95{,}6\,\%$). Dentro de $\alpha=0{,}2$, la resolución $[25,25]$ obtuvo el mayor éxito conjunto ($91{,}0\,\%$: $84\,\%$ QL y $98\,\%$ DQL), justificando su elección para \texttt{configs/final.yaml}.
+
+En resumen, pese a que la combinación con tasa de aprendizaje $\alpha=0{,}2$ y discretización $[25,25]$ no es ni la mejor de uno ni la mejor del otro por separado, sí que es la que presenta la mayor tasa de completado conjunto dentro de la fila más estable; por tanto, es la que elegimos.
+
+\begin{figure}[H]
+  \centering
+  \figuraSegura{figures/sweep_heatmaps.png}{0.96}{figures/sweep\_heatmaps.png}
+  \caption{Mapas de calor del barrido $\alpha \times \text{bins}$ ($5\,000$ episodios, semilla $42$, evaluación voraz $\varepsilon=0$). Los recuadros rojos indican la mejor celda individual de cada método.}
+  \label{fig:sweep}
+\end{figure}
+
+\subsection{Curvas de aprendizaje y tabla resumen ($n=5$ semillas)}
+La Figura~\ref{fig:curves} y la Tabla~\ref{tab:resumen} resumen el experimento final, con los hiperparámetros elegidos y para $5$ semillas aleatorias diferentes.
+En la curva se ve cómo va cambiando el retorno por episodio (suavizado con media móvil de $100$ episodios para que no dé saltos) a medida que hacemos más episodios de entrenamiento. Las líneas, diferenciadas por tipo de agente, representan la media de los retornos entre las $5$ semillas, y las bandas anchas son sus desviaciones típicas ($\pm 1\sigma$).
+
+\begin{figure}[H]
+  \centering
+  \figuraSegura{figures/learning_curves.png}{0.86}{figures/learning\_curves.png}
+  \caption{Curvas de aprendizaje suavizadas (media móvil de $100$ episodios) para los tres agentes bajo \texttt{configs/final.yaml}. Las bandas indican $\pm 1$ desviación típica entre $n=5$ semillas.}
+  \label{fig:curves}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Resultados finales ($n=5$ semillas, $10\,000$ episodios, evaluación voraz $\varepsilon=0$, $100$ episodios/semilla). Media $\pm$ desviación típica (\texttt{ddof=0}).}
+  \label{tab:resumen}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Método ($n=5$)} & \textbf{Retorno eval. ($\varepsilon=0$)} & \textbf{Éxito (\%)} & \textbf{Pasos eval.} & \textbf{Ep. hasta $\ge -160$} & \textbf{Pasos hasta umbral} & \textbf{Tiempo train (s)} \\
+    \midrule
+    Random (baseline)  & $-200{,}00 \pm 0{,}00$ & $0{,}0 \pm 0{,}0$   & $200{,}0 \pm 0{,}0$ & No alcanzado ($0/5$)   & ---          & $28{,}42 \pm 0{,}38$ \\
+    Q-learning         & $-165{,}21 \pm 12{,}02$ & $86{,}0 \pm 15{,}0$ & $165{,}2 \pm 12{,}0$ & $8523 \pm 629$ ($5/5$) & $1\,662\,391$ & $33{,}52 \pm 0{,}21$ \\
+    Double Q-learning  & $-159{,}24 \pm 19{,}33$ & $77{,}4 \pm 22{,}5$ & $159{,}2 \pm 19{,}3$ & $8029 \pm 271$ ($5/5$) & $1\,571\,860$ & $36{,}29 \pm 3{,}54$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{Función de valor $V(s)$ y política aprendida $\pi(s)$}
+La Figura~\ref{fig:vp} representa $V(s)=\max_a Q(s,a)$ y $\pi(s)=\arg\max_a Q(s,a)$ sobre la mejor semilla de cada método según el criterio $(\text{retorno medio}, \text{éxito}, -\text{desv.\ típica})$: semilla~$4$ en Q-learning ($-142{,}86$, $99{,}0\,\%$ éxito) y semilla~$1$ en Double Q-learning ($-131{,}13$, $90{,}0\,\%$ éxito). En los mapas de política se observa la estructura típica de balanceo para acumular energía mecánica antes de acelerar hacia la cima.
+
+\begin{figure}[H]
+  \centering
+  \figuraSegura{figures/value_and_policy_maps.png}{0.95}{figures/value\_and\_policy\_maps.png}
+  \caption{Mapas 2D de valor $V(s)$ y política voraz $\pi(s)$ para la mejor semilla de Q-learning (semilla $4$) y Double Q-learning (semilla $1$, usando $\bar{Q}=0{,}5(Q_A+Q_B)$).}
+  \label{fig:vp}
+\end{figure}
+
+\section{Discusión y limitaciones}
+Después de realizar las medias con las $5$ semillas, podemos dictaminar que, pese a que incluso aumentamos el número de episodios respecto al barrido de hiperparámetros, con $5$ semillas aún no podemos anteponer un método sobre otro. Es verdad que los dos funcionan y superan claramente al agente aleatorio, pero mientras que Double Q-learning tiene un mayor retorno medio y llega antes al umbral, el Q-learning estándar logra una mayor tasa de éxito y menor desviación típica; así que no podemos elegir un ganador claro, los dos tienen lo suyo.
+
+En las gráficas podemos ver cómo, aun superando el umbral, los valores medios no se asientan en un retorno conjunto estable, y esto pasa porque, aunque el agente ya prácticamente explota lo aprendido por el método $\varepsilon$-greedy, la tasa de aprendizaje $\alpha$ aún sigue en $0{,}2$ (además del $1\,\%$ de exploración residual). Por tanto, el agente sigue reescribiendo su tabla $Q$ y con ello cambiando el retorno.
+
+Uno de los grandes problemas que han aparecido fue en la primera prueba. Tanto en el barrido de hiperparámetros como en la prueba piloto mantuvimos un número de episodios de entrenamiento más bajo, de $5\,000$. Como Double Q-learning reparte los pasos entre dos tablas (la mitad de actualizaciones para cada una frente a la única tabla de Q-learning), añadir más episodios nos sirve para darle más margen al segundo agente para aprender mejor. Además, en el barrido (con una sola semilla, $42$) los extremos también fallaron: $\alpha=0{,}5$ resultó demasiado agresivo e inestable, y \textit{bins} $= [30,30]$ dispersó demasiado las visitas en Q-learning. Por su parte, los hiperparámetros con mejor retorno medio tras el barrido podían causar problemas al estar rodeados de malos retornos, y por eso decidí centrarme en una fila con peor retorno máximo, pero con más estabilidad.
+
+En cuanto al coste computacional, el cuello de botella es el simulador: el agente aleatorio ya tarda $28{,}42\text{ s}$ por semilla (aproximadamente el $85\,\%$ del tiempo de Q-learning y el $78\,\%$ del de Double Q-learning), y mantener dos tablas solo añade $+2{,}77\text{ s}$ ($+8{,}3\,\%$) porque únicamente se actualiza una por paso. Las $15$ ejecuciones finales requirieron unos $8{,}2\text{ min}$ en CPU.
+
+Entre las limitaciones destacan el uso de solo $5$ semillas finales (y una en el barrido), mantener $\alpha$ constante, emplear una discretización uniforme fija y no haber medido directamente el sesgo de sobreestimación de los valores $Q$. Como trabajos futuros se podrían probar agentes con decaimiento de $\alpha$, más semillas, un entorno estocástico o métodos para estados continuos con redes neuronales que ajusten pesos en lugar de tablas $Q$, como DQN y Double DQN \cite{vanhasselt2016}, para evitar el error que crea la discretización en celdas.
+
+\section{Conclusiones}
+Un agente que puede parecer perfecto con una semilla puede fallar drásticamente con otra; por eso es imprescindible comparar con varias semillas, barridos sistemáticos y evaluación separada ($\varepsilon=0$). Con estas pruebas hemos conseguido dos agentes tabulares que superan ampliamente al agente aleatorio y logran buenos retornos y tasas de acierto, pero sin un ganador absoluto: Double Q-learning alcanzó antes el umbral $-160$ y tuvo mejor retorno medio, mientras que Q-learning terminó con mayor tasa de éxito y menor dispersión entre semillas.
+
+\section{Declaración de uso de IA}
+Se utilizan herramientas de inteligencia artificial como apoyo y guía para realizar el trabajo de forma transversal, con la condición de que todos los códigos, textos y recomendaciones generados por la IA han sido contrastados por mí mismo con fuentes docentes y oficiales, ejecutando los scripts y comprobando las métricas directamente en los archivos JSON/CSV generados.
+
+Se utiliza para la realización un Cuaderno con Gemini Notebook en el modo Gemini 4 Hydrogen, con razonamiento Alto, el cual guió el trabajo con el material facilitado en clase y ayudó a entender los conceptos utilizados en la realización del mismo.
+
+% ==============================================================================
+% REFERENCIAS (no computa en el límite de 6 páginas)
+% ==============================================================================
+\clearpage
+\begin{thebibliography}{9}
+
+\bibitem{vanhasselt2010}
+H.~van Hasselt,
+``Double Q-learning,''
+en \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~23, pp.~2613--2621, 2010.
+
+\bibitem{sutton2018}
+R.~S. Sutton y A.~G. Barto,
+\emph{Reinforcement Learning: An Introduction}, 2.\textsuperscript{a} ed.
+MIT Press, 2018.
+
+\bibitem{watkins1992}
+C.~J. C.~H. Watkins y P.~Dayan,
+``Q-learning,''
+\emph{Machine Learning}, vol.~8, n.\textsuperscript{os}~3--4, pp.~279--292, 1992.
+
+\bibitem{vanhasselt2016}
+H.~van Hasselt, A.~Guez y D.~Silver,
+``Deep Reinforcement Learning with Double Q-learning,''
+en \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, vol.~30, n.\textsuperscript{o}~1, 2016.
+
+\end{thebibliography}
+\end{document}
