@@ -1,0 +1,22 @@
+#Entorno y reproducibilidad (Guía Ap. 7)
+env_id: "MountainCar-v0"
+seed: 42
+seeds: [0, 1, 2, 3, 4]
+
+#Discretización del espacio continuo, lo elegido tras el barrido de hiperparametros
+bins: [25, 25]
+
+#El numero de episodios. Aquí lo aumentamos para darle mas margen a Double-QLearning
+total_episodes: 10000
+eval_episodes: 100
+log_interval: 1000
+
+#tasa de aprendizaje
+alpha: 0.2
+gamma: 0.99
+
+# 5. Estrategia de exploración epsilon-greedy
+epsilon_strategy: "linear"
+epsilon_max: 1.0
+epsilon_min: 0.01
+percentage_target: 0.80

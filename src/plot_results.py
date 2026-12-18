@@ -291,7 +291,7 @@ def plot_sweep_heatmaps(sweep_summary_path: Path,output_path: Path,) -> Path:
         cbar = fig.colorbar(im, ax=axes.tolist(), fraction=0.046, pad=0.03)
         cbar.set_label("Retorno medio de evaluación (ε = 0)")
 
-    #Le pone subtitulos, guarda todo y devuelve la ruta
+    #Le pone el titulo, guarda todo y devuelve la ruta
     fig.suptitle(
         f"Barrido de hiperparámetros en MountainCar-v0 (semilla={seed}, {total_episodes} ep.)\n"
         "Cada celda: retorno medio (éxito %) · Borde rojo: mejor celda individual",

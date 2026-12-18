@@ -91,6 +91,7 @@ class QLearning:
         if self.rng.random() < epsilon:#Genera un numero random del 0 al 1, compara con epsilon que es la probabilidad
             return int(self.rng.integers(0, self.n_actions))  # Explorar, es decir, realiza una accion al azar
         return int(np.argmax(self.q_table[state_d])) # Explotar, es decir, realiza la accion con mayor Q esperado, devuelve el indice del Q mas alto en el estado d.
+        #OJO devuelve siempre los indices (argmax por eso) de la accion para despues tomarla sobre el entorno
 
     def update_q_table(self,state_d: tuple[int, int],action: int,next_state_d: tuple[int, int],reward: float,terminated: bool,) -> None:
         """

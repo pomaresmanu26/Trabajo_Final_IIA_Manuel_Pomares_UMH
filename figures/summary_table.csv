@@ -1,0 +1,4 @@
+agent,label,n_seeds,eval_reward_mean,eval_reward_std,success_rate_mean,success_rate_std,eval_length_mean,eval_length_std,seeds_reaching_threshold,ep_to_threshold_mean,ep_to_threshold_std,steps_to_threshold_mean,train_time_mean_sec,train_time_std_sec,train_total_steps_mean
+random,Random (baseline),5,-200.0,0.0,0.0,0.0,200.0,0.0,0/5,,,,28.417671979998705,0.38178239371786776,2000000.0
+qlearning,Q-learning,5,-165.20800000000003,12.023246483375436,86.0,15.033296378372912,165.20800000000003,12.023246483375436,5/5,8522.8,628.6991013195423,1662390.6,33.524832520016936,0.21081453184226062,1907494.8
+double_qlearning,Double Q-learning,5,-159.24,19.33325735617255,77.4,22.464193731358353,159.24,19.33325735617255,5/5,8028.6,271.37840739454566,1571860.2,36.28879976000171,3.543890772800394,1904468.0
